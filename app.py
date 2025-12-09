@@ -224,6 +224,48 @@ def buscar_en_dbpedia(termino, limite=10, lang="en"):
     except Exception as e:
         return [], f"Error connecting to DBpedia: {str(e)}"
 
+
+# URL DBPEDIA CON IDIOMA
+def construir_url_dbpedia(uri: str, lang: str) -> str:
+    """
+    Convierte:
+        http://dbpedia.org/resource/Bitcoin
+    en:
+        https://dbpedia.org/page/Bitcoin?lang=es (o en, según lang)
+    """
+    if not uri:
+        return ""
+
+    pagina = uri.replace(
+        "http://dbpedia.org/resource/",
+        "https://dbpedia.org/page/"
+    )
+    return f"{pagina}?lang={lang}"
+
+
+# def mostrar_info_dbpedia(entidad, index):
+#     """Mostrar información detallada de una entidad DBpedia"""
+#     lang = get_current_language()
+#     st.markdown(f"### 🌐 {entidad['label']}")
+
+#     # Thumbnail si existe
+#     if entidad.get('thumbnail'):
+#         try:
+#             st.image(entidad['thumbnail'], width=150)
+#         except:
+#             st.warning("No se pudo cargar la imagen")
+
+#     # Descripción
+#     comment = entidad.get('comment', '')
+#     if not comment:
+#         comment = get_translation("no_description", lang)
+#     st.write(f"{get_translation('description', lang)} {comment}")
+
+#     # URI de DBpedia
+#     st.write(f"{get_translation('dbpedia_uri', lang)} [{entidad['uri']}]({entidad['uri']})")
+
+#     st.markdown("---")
+
 def mostrar_info_dbpedia(entidad, index):
     """Mostrar información detallada de una entidad DBpedia"""
     lang = get_current_language()
@@ -242,10 +284,15 @@ def mostrar_info_dbpedia(entidad, index):
         comment = get_translation("no_description", lang)
     st.write(f"{get_translation('description', lang)} {comment}")
 
-    # URI de DBpedia
-    st.write(f"{get_translation('dbpedia_uri', lang)} [{entidad['uri']}]({entidad['uri']})")
+    # URI de DBpedia (versión vieja sin idioma)
+    # st.write(f"{get_translation('dbpedia_uri', lang)} [{entidad['uri']}]({entidad['uri']})")
+
+    # 🔗 Nueva versión: link adaptado al idioma actual
+    url_dbpedia = construir_url_dbpedia(entidad['uri'], lang)
+    st.write(f"{get_translation('dbpedia_uri', lang)} [{entidad['uri']}]({url_dbpedia})")
 
     st.markdown("---")
+
 
 # ==================== SIDEBAR ====================
 lang = get_current_language()
@@ -287,7 +334,7 @@ if st.sidebar.button(get_translation("reload", lang)):
 onto, error = cargar_ontologia(archivo_owl)
 
 if error:
-    st.sidebar.error(f"❌ {get_translation("error_loading", lang)} {error}")
+    st.sidebar.error(f"❌ {get_translation('error_loading', lang)} {error}")
     st.error(f"""
     ### ⚠️ {get_translation("loading_error", lang)}
 
@@ -698,7 +745,9 @@ else:  # Explorar ontología
                                         with st.container():
                                             st.markdown(f"**{entidad['label']}**")
                                             st.write(entidad['comment'])
-                                            st.markdown(f"[🔗 Ver en DBpedia]({entidad['uri']})")
+                                            #st.markdown(f"[🔗 Ver en DBpedia]({entidad['uri']})")
+                                            url_dbpedia = construir_url_dbpedia(entidad['uri'], get_current_language())
+                                            st.markdown(f"[🔗 Ver en DBpedia]({url_dbpedia})")
                                             st.markdown("---")
                                 else:
                                     st.info(f"No se encontraron entidades de tipo {nombre.lower()}")
